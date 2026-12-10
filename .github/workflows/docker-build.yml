@@ -15,6 +15,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
 
     steps:
       - name: Checkout Code
@@ -23,17 +26,18 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Login to Docker Hub
+      - name: Login to GitHub Container Registry
         uses: docker/login-action@v3
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Extract metadata
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ secrets.DOCKERHUB_USERNAME }}/html2md-flask
+          images: ghcr.io/steff-sson/html2md-flask
           tags: |
             type=raw,value=latest
             type=sha,prefix={{branch}}-
@@ -47,7 +51,7 @@ jobs:
           load: true
           tags: html2md-flask:smoke
           no-cache-filters: theme
-          cache-from: type=registry,ref=${{ secrets.DOCKERHUB_USERNAME }}/html2md-flask:buildcache
+          cache-from: type=registry,ref=ghcr.io/steff-sson/html2md-flask:buildcache
 
       # Schritt 2: Smoke-Test gegen den laufenden Container. Schlägt er fehl, wird nicht gepusht.
       - name: Smoke test
@@ -87,5 +91,5 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           no-cache-filters: theme
-          cache-from: type=registry,ref=${{ secrets.DOCKERHUB_USERNAME }}/html2md-flask:buildcache
-          cache-to: type=registry,ref=${{ secrets.DOCKERHUB_USERNAME }}/html2md-flask:buildcache,mode=max
+          cache-from: type=registry,ref=ghcr.io/steff-sson/html2md-flask:buildcache
+          cache-to: type=registry,ref=ghcr.io/steff-sson/html2md-flask:buildcache,mode=max
