@@ -61,7 +61,7 @@ jobs:
           BASE=http://127.0.0.1:5000
 
           # Server bereit?
-          curl -fsS -o /dev/null --retry 15 --retry-connrefused --retry-delay 1 "$BASE/"
+          curl -fsS -o /dev/null --retry 30 --retry-all-errors --retry-delay 1 "$BASE/"
 
           check() {
             code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE$1")
