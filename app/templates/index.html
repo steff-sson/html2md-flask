@@ -1,5 +1,5 @@
 {% extends "weitzelnet/base.html" %}
-{% from "weitzelnet/_components.html" import nav_item, card %}
+{% from "weitzelnet/_components.html" import nav_item, card, input, btn, alert %}
 
 {% block title %}Web Scraper → Markdown{% endblock %}
 
@@ -7,8 +7,6 @@
 
 {% block head %}
 <meta name="csrf-token" content="{{ csrf_token() }}">
-<!-- Kein Favicon im Projekt: leeres Inline-Icon, damit der Browser nicht /favicon.ico anfragt (404) -->
-<link rel="icon" href="data:,">
 {% endblock %}
 
 {% block mobile_header %}html2md{% endblock %}
@@ -20,37 +18,36 @@
 
 {% block content %}
     <!-- Header -->
-    <div class="app-header">
-        <h1 class="app-title">Web → Markdown</h1>
-        <p class="app-subtitle">Extrahiere Hauptinhalte von Webseiten als Markdown</p>
-    </div>
+    <h1 class="wn-page-title">Web → Markdown</h1>
+    <p class="wn-page-subtitle">Extrahiere Hauptinhalte von Webseiten als Markdown</p>
 
     <!-- Input Section -->
     {% call card() %}
         <div class="app-scrape-row">
-            <input type="text" id="urlInput" name="url" class="wn-input"
-                   placeholder="https://example.com/artikel">
-            <button id="scrapeBtn" type="button" class="wn-btn wn-btn-primary">Scrape</button>
+            {{ input("URL", "url", placeholder="https://example.com/artikel", id="urlInput") }}
+            {{ btn("Scrape", type="button", id="scrapeBtn") }}
         </div>
 
         <!-- Error Message -->
-        <div id="errorMsg" class="hidden app-error" role="alert"></div>
+        <div id="errorMsg" class="wn-hidden app-error-wrap">
+            {% call alert(variant="error") %}<span id="errorText"></span>{% endcall %}
+        </div>
     {% endcall %}
 
     <!-- Preview Section -->
-    <div id="previewSection" class="hidden app-section">
+    <div id="previewSection" class="wn-hidden app-section">
         {% call card() %}
             <div class="app-card-head">
                 <h2 class="wn-card-title">Vorschau</h2>
-                <button id="downloadBtn" type="button" class="wn-btn wn-btn-success">Download .md</button>
+                {{ btn("Download .md", type="button", variant="success", id="downloadBtn") }}
             </div>
-            <pre id="markdownPreview" class="app-preview"></pre>
+            <pre id="markdownPreview" class="wn-code-block wn-code-wrap"></pre>
         {% endcall %}
     </div>
 
     <!-- Loading Spinner -->
-    <div id="loadingSpinner" class="hidden app-spinner-wrap">
-        <div class="app-spinner"></div>
+    <div id="loadingSpinner" class="wn-hidden app-loading" role="status">
+        <span class="wn-spinner wn-spinner-lg" aria-hidden="true"></span>
         <p>Scraping läuft...</p>
     </div>
 {% endblock %}

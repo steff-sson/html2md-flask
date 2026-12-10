@@ -2,6 +2,7 @@ const urlInput = document.getElementById('urlInput');
 const scrapeBtn = document.getElementById('scrapeBtn');
 const downloadBtn = document.getElementById('downloadBtn');
 const errorMsg = document.getElementById('errorMsg');
+const errorText = document.getElementById('errorText');
 const previewSection = document.getElementById('previewSection');
 const markdownPreview = document.getElementById('markdownPreview');
 const loadingSpinner = document.getElementById('loadingSpinner');
@@ -27,8 +28,8 @@ scrapeBtn.addEventListener('click', async () => {
 
     // UI Reset
     hideError();
-    previewSection.classList.add('hidden');
-    loadingSpinner.classList.remove('hidden');
+    previewSection.classList.add('wn-hidden');
+    loadingSpinner.classList.remove('wn-hidden');
     scrapeBtn.disabled = true;
 
     try {
@@ -51,12 +52,12 @@ scrapeBtn.addEventListener('click', async () => {
         currentUrl = data.url;
 
         markdownPreview.textContent = currentMarkdown;
-        previewSection.classList.remove('hidden');
+        previewSection.classList.remove('wn-hidden');
 
     } catch (error) {
         showError(error.message);
     } finally {
-        loadingSpinner.classList.add('hidden');
+        loadingSpinner.classList.add('wn-hidden');
         scrapeBtn.disabled = false;
     }
 });
@@ -89,10 +90,10 @@ downloadBtn.addEventListener('click', async () => {
 });
 
 function showError(message) {
-    errorMsg.textContent = message;
-    errorMsg.classList.remove('hidden');
+    errorText.textContent = message;
+    errorMsg.classList.remove('wn-hidden');
 }
 
 function hideError() {
-    errorMsg.classList.add('hidden');
+    errorMsg.classList.add('wn-hidden');
 }
