@@ -1,11 +1,9 @@
-# Build stage: Tailwind CSS
-FROM node:20-alpine AS build
+# Theme-Stage: weitzelnet-ui Templates (dist-Branch, Kontrakt v1) holen
+FROM alpine:3.20 AS theme
+RUN apk add --no-cache make curl tar
 WORKDIR /build
-COPY package*.json ./
-RUN npm ci
-COPY app/static/css/ ./app/static/css/
-COPY app/templates/ ./app/templates/
-RUN npx @tailwindcss/cli -i ./app/static/css/style.css -o ./app/static/css/output.css --minify
+COPY Makefile ./
+RUN make theme
 
 # Runtime stage
 FROM python:3.13-slim
@@ -14,10 +12,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY app/ ./app/
+COPY --from=theme /build/theme ./theme/
 COPY run.py .
 COPY requirements.txt .
-COPY --from=build /build/app/static/css/output.css ./app/static/css/output.css
-COPY --from=build /build/node_modules/@steff-sson ./node_modules/@steff-sson
 RUN python3 -m venv .venv && .venv/bin/pip install --no-cache-dir -r requirements.txt
 RUN apt-get purge -y --auto-remove gcc && rm -rf /var/lib/apt/lists/*
 RUN useradd -m -u 1000 appuser && chown -R appuser:appuser /app

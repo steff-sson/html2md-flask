@@ -6,7 +6,7 @@ Extrahiere Webseiten-Hauptinhalte als Markdown. Einfach, schnell, selbstgehostet
 
 - URL → Markdown-Vorschau → Download
 - Nur Hauptinhalt (keine Navigation/Footer)
-- automation-themes (Tailwind CSS Dark-Mode)
+- Look aus weitzelnet-ui (zentrales Laufzeit-CSS, Templates beim Build geholt)
 - Docker-ready mit Multi-Stage Build
 
 ## Quick Start
@@ -49,10 +49,10 @@ systemctl reload nginx
 
 | Target | Beschreibung |
 |--------|-------------|
-| `make install` | venv + npm install |
+| `make install` | venv + Theme-Templates + Python-Abhängigkeiten |
 | `make dev` | Flask Dev-Server (Port 5000) |
-| `make css-build` | Tailwind CSS bauen |
-| `make css-watch` | Tailwind CSS watch mode |
+| `make theme` | weitzelnet-ui Templates nach `theme/weitzelnet/` holen (v1) |
+| `make clean` | venv, `__pycache__` und `theme/` entfernen |
 
 ## Updates
 
@@ -62,7 +62,7 @@ git pull && docker compose up -d --build
 
 ## Tech Stack
 
-Flask • Trafilatura • Tailwind CSS (automation-themes) • Docker • GitHub Actions
+Flask • Trafilatura • weitzelnet-ui (Laufzeit-CSS) • Docker • GitHub Actions
 
 ## Lizenz
 

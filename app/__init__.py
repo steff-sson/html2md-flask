@@ -33,13 +33,12 @@ def create_app():
             "message": "Zu viele Anfragen. Bitte warten Sie einen Moment."
         }), 429
 
-    # automation-themes Templates als Jinja2-Pfad registrieren
-    themes_base = Path(app.root_path).parent / "node_modules" / "@steff-sson"
-    if themes_base.exists():
-        app.jinja_loader = ChoiceLoader([
-            FileSystemLoader(str(themes_base)),
-            app.jinja_loader
-        ])
+    # weitzelnet-ui Templates (beim Build geholt nach theme/weitzelnet/) als Jinja2-Pfad registrieren
+    theme_dir = Path(app.root_path).parent / "theme"
+    app.jinja_loader = ChoiceLoader([
+        app.jinja_loader,
+        FileSystemLoader(str(theme_dir))
+    ])
 
     # Routes registrieren
     from app.routes import init_routes

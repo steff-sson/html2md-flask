@@ -1,18 +1,19 @@
-.PHONY: install dev css-build css-watch clean
+.PHONY: install dev theme clean
 
-install:
+# weitzelnet-ui Templates (Kontrakt v1) — nur v1/templates/* nach theme/weitzelnet/
+THEME_URL := https://github.com/steff-sson/weitzelnet-ui/archive/refs/heads/dist.tar.gz
+
+install: theme
 	python3 -m venv .venv
 	.venv/bin/pip install -r requirements.txt
-	npm install
 
-dev:
+dev: theme
 	.venv/bin/python run.py
 
-css-build:
-	npx @tailwindcss/cli -i app/static/css/style.css -o app/static/css/output.css
-
-css-watch:
-	npx @tailwindcss/cli -i app/static/css/style.css -o app/static/css/output.css --watch
+theme:
+	rm -rf theme/weitzelnet
+	mkdir -p theme/weitzelnet
+	curl -fsSL $(THEME_URL) | tar -xz --wildcards --strip-components=3 -C theme/weitzelnet '*/v1/templates/*'
 
 clean:
-	rm -rf .venv __pycache__ node_modules app/static/css/output.css
+	rm -rf .venv __pycache__ theme

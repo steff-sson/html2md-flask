@@ -1,8 +1,88 @@
-:root {
-  color-scheme: light;
+/* html2md-flask: app-eigene Ergänzungen zu weitzelnet-ui (Theme v1).
+   Komponenten, Layout und Farben kommen aus dem Theme (wn-*, Tokens). */
+
+.hidden { display: none !important; }
+
+.app-header {
+  text-align: center;
+  margin-bottom: calc(var(--spacing) * 8);
 }
 
-@import "@steff-sson/automation-themes/css/theme.css";
+.app-title {
+  margin: 0 0 calc(var(--spacing) * 2);
+  font-size: 1.875rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
 
-@source "../../templates";
-@source "../../../node_modules/@steff-sson/automation-themes/templates";
+.app-subtitle {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.app-section { margin-top: calc(var(--spacing) * 6); }
+
+.app-scrape-row {
+  display: flex;
+  gap: calc(var(--spacing) * 3);
+}
+
+.app-scrape-row .wn-input { flex: 1 1 auto; min-width: 0; }
+.app-scrape-row .wn-btn { white-space: nowrap; }
+
+@media (max-width: 767px) {
+  .app-scrape-row { flex-direction: column; }
+}
+
+.app-error {
+  margin-top: calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 3);
+  border: 1px solid color-mix(in srgb, var(--color-error-dot) 30%, transparent);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-error-dot) 10%, transparent);
+  color: var(--color-error-text);
+  font-size: 0.875rem;
+}
+
+.app-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  margin-bottom: calc(var(--spacing) * 4);
+}
+
+.app-preview {
+  margin: 0;
+  max-height: 24rem;
+  overflow: auto;
+  padding: calc(var(--spacing) * 6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-light);
+  color: var(--color-text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.875rem;
+  white-space: pre-wrap;
+}
+
+.app-spinner-wrap {
+  padding: calc(var(--spacing) * 12) 0;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.app-spinner {
+  display: inline-block;
+  width: 3rem;
+  height: 3rem;
+  border: 2px solid var(--color-border);
+  border-top-color: var(--color-accent);
+  border-radius: 9999px;
+  animation: app-spin 0.8s linear infinite;
+}
+
+@keyframes app-spin {
+  to { transform: rotate(360deg); }
+}

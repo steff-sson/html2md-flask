@@ -1,61 +1,60 @@
-{% from "automation-themes/templates/_components.html" import card %}
+{% extends "weitzelnet/base.html" %}
+{% from "weitzelnet/_components.html" import nav_item, card %}
 
-<!DOCTYPE html>
-<html lang="de">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Web Scraper → Markdown</title>
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link rel="stylesheet" href="/static/css/output.css">
-</head>
-<body class="bg-background min-h-screen">
+{% block title %}Web Scraper → Markdown{% endblock %}
 
-    <div class="container mx-auto px-4 py-12 max-w-5xl">
+{% block app_css %}<link rel="stylesheet" href="/static/css/style.css">{% endblock %}
 
-        <!-- Header -->
-        <div class="text-center mb-12">
-            <h1 class="text-4xl font-bold text-text mb-2">Web → Markdown</h1>
-            <p class="text-text-muted">Extrahiere Hauptinhalte von Webseiten als Markdown</p>
-        </div>
+{% block head %}
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<!-- Kein Favicon im Projekt: leeres Inline-Icon, damit der Browser nicht /favicon.ico anfragt (404) -->
+<link rel="icon" href="data:,">
+{% endblock %}
 
-        <!-- Input Section -->
-        {% call card() %}
-            <div class="flex flex-col sm:flex-row gap-3">
-                <input type="text" id="urlInput" name="url"
-                       placeholder="https://example.com/artikel"
-                       class="flex-1 px-3 py-2 bg-surface-light border border-border rounded-lg text-text text-sm focus:outline-none focus:ring-2 focus:ring-accent">
-                <button id="scrapeBtn" class="px-6 py-2 bg-accent text-white rounded-lg hover:bg-accent/90 transition-colors font-semibold">
-                    Scrape
-                </button>
-            </div>
+{% block mobile_header %}html2md{% endblock %}
+{% block sidebar_header %}html2md{% endblock %}
 
-            <!-- Error Message -->
-            <div id="errorMsg" class="hidden mt-4 p-3 bg-error/10 text-error border border-error/20 rounded-lg text-sm"></div>
-        {% endcall %}
+{% block nav_items %}
+  {{ nav_item("/", "file-text", "Web → Markdown", active=true) }}
+{% endblock %}
 
-        <!-- Preview Section -->
-        <div id="previewSection" class="hidden mt-6">
-            {% call card() %}
-                <div class="flex justify-between items-center mb-4">
-                    <h2 class="text-xl font-semibold text-text">Vorschau</h2>
-                    <button id="downloadBtn" class="px-6 py-2 bg-success text-white rounded-lg hover:bg-success/90 transition-colors font-semibold">
-                        Download .md
-                    </button>
-                </div>
-                <pre id="markdownPreview" class="bg-surface-light border border-border rounded-lg p-6 font-mono text-sm text-text whitespace-pre-wrap overflow-auto max-h-96"></pre>
-            {% endcall %}
-        </div>
-
-        <!-- Loading Spinner -->
-        <div id="loadingSpinner" class="hidden text-center py-12">
-            <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-accent"></div>
-            <p class="mt-4 text-text-muted">Scraping läuft...</p>
-        </div>
-
+{% block content %}
+    <!-- Header -->
+    <div class="app-header">
+        <h1 class="app-title">Web → Markdown</h1>
+        <p class="app-subtitle">Extrahiere Hauptinhalte von Webseiten als Markdown</p>
     </div>
 
-    <script src="/static/app.js" defer></script>
+    <!-- Input Section -->
+    {% call card() %}
+        <div class="app-scrape-row">
+            <input type="text" id="urlInput" name="url" class="wn-input"
+                   placeholder="https://example.com/artikel">
+            <button id="scrapeBtn" type="button" class="wn-btn wn-btn-primary">Scrape</button>
+        </div>
 
-</body>
-</html>
+        <!-- Error Message -->
+        <div id="errorMsg" class="hidden app-error" role="alert"></div>
+    {% endcall %}
+
+    <!-- Preview Section -->
+    <div id="previewSection" class="hidden app-section">
+        {% call card() %}
+            <div class="app-card-head">
+                <h2 class="wn-card-title">Vorschau</h2>
+                <button id="downloadBtn" type="button" class="wn-btn wn-btn-success">Download .md</button>
+            </div>
+            <pre id="markdownPreview" class="app-preview"></pre>
+        {% endcall %}
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="hidden app-spinner-wrap">
+        <div class="app-spinner"></div>
+        <p>Scraping läuft...</p>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/app.js" defer></script>
+{% endblock %}

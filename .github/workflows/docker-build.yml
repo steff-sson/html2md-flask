@@ -1,28 +1,91 @@
-name: Docker Build and Push
+name: Build and Push Docker Image
+
 on:
   push:
-    branches: [master]
+    branches: [ master ]
+    paths:  # NUR bei diesen Dateien
+      - 'app/**'
+      - 'run.py'
+      - 'requirements.txt'
+      - 'Makefile'
+      - 'Dockerfile'
+      - '.github/workflows/docker-build.yml'
+  workflow_dispatch:  # Manueller Trigger via GitHub UI
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout Code
+        uses: actions/checkout@v4
 
-      - name: Login to ghcr.io
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to Docker Hub
         uses: docker/login-action@v3
         with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Build and push
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ secrets.DOCKERHUB_USERNAME }}/html2md-flask
+          tags: |
+            type=raw,value=latest
+            type=sha,prefix={{branch}}-
+
+      # Schritt 1: lokal bauen (kein Push). Theme-Stage immer neu holen (weitzelnet-ui dist).
+      - name: Build (local, smoke test image)
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: false
+          load: true
+          tags: html2md-flask:smoke
+          no-cache-filters: theme
+          cache-from: type=registry,ref=${{ secrets.DOCKERHUB_USERNAME }}/html2md-flask:buildcache
+
+      # Schritt 2: Smoke-Test gegen den laufenden Container. Schlägt er fehl, wird nicht gepusht.
+      - name: Smoke test
+        run: |
+          set -euo pipefail
+          docker run -d --name smoke -p 5000:5000 -e FLASK_SECRET_KEY=ci-smoke html2md-flask:smoke
+          BASE=http://127.0.0.1:5000
+
+          # Server bereit?
+          curl -fsS -o /dev/null --retry 15 --retry-connrefused --retry-delay 1 "$BASE/"
+
+          check() {
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE$1")
+            echo "GET $1 -> $code"
+            [ "$code" = "200" ]
+          }
+          check /
+          check /static/css/style.css
+          check /static/app.js
+
+          # Theme eingebunden (Templates aus theme/weitzelnet/, CSS von ui.weitzelnet.com)
+          curl -fsS "$BASE/" | grep -q 'ui.weitzelnet.com/v1/weitzelnet.css'
+          echo "Smoke test OK"
+
+      - name: Smoke test cleanup
+        if: always()
+        run: |
+          docker logs smoke || true
+          docker rm -f smoke || true
+
+      # Schritt 3: nur nach bestandenem Smoke-Test pushen
+      - name: Build and Push
         uses: docker/build-push-action@v5
         with:
           context: .
           push: true
-          tags: ghcr.io/steff-sson/html2md-flask:latest
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          no-cache-filters: theme
+          cache-from: type=registry,ref=${{ secrets.DOCKERHUB_USERNAME }}/html2md-flask:buildcache
+          cache-to: type=registry,ref=${{ secrets.DOCKERHUB_USERNAME }}/html2md-flask:buildcache,mode=max
