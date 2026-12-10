@@ -12,6 +12,10 @@ on:
       - '.github/workflows/docker-build.yml'
   workflow_dispatch:  # Manueller Trigger via GitHub UI
 
+# Theme-Basis für Smoke-Tests: dist-Stand von weitzelnet-ui, vom Runner ausgeliefert (kein Zugriff auf Homelab nötig)
+env:
+  THEME_BASE: http://127.0.0.1:8600/v1
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -53,11 +57,28 @@ jobs:
           no-cache-filters: theme
           cache-from: type=registry,ref=ghcr.io/steff-sson/html2md-flask:buildcache
 
+      # Theme-Stand (dist) auschecken und lokal ausliefern; der Browser lädt CSS/Lucide vom Runner.
+      - name: Checkout weitzelnet-ui (dist) für Smoke-Test
+        uses: actions/checkout@v4
+        with:
+          repository: steff-sson/weitzelnet-ui
+          ref: dist
+          path: weitzelnet-ui-dist
+
+      - name: Theme-Basis lokal ausliefern
+        run: |
+          nohup python3 -m http.server 8600 --bind 127.0.0.1 --directory weitzelnet-ui-dist > "$RUNNER_TEMP/theme-http.log" 2>&1 &
+          for i in $(seq 1 20); do
+            curl -fsS -o /dev/null "$THEME_BASE/weitzelnet.css" && exit 0
+            sleep 0.5
+          done
+          echo "Theme-Server antwortet nicht"; cat "$RUNNER_TEMP/theme-http.log"; exit 1
+
       # Schritt 2: Smoke-Test gegen den laufenden Container. Schlägt er fehl, wird nicht gepusht.
       - name: Smoke test
         run: |
           set -euo pipefail
-          docker run -d --name smoke -p 5000:5000 -e FLASK_SECRET_KEY=ci-smoke html2md-flask:smoke
+          docker run -d --name smoke -p 5000:5000 -e FLASK_SECRET_KEY=ci-smoke -e WN_BASE="$THEME_BASE" html2md-flask:smoke
           BASE=http://127.0.0.1:5000
 
           # Server bereit?
@@ -72,9 +93,28 @@ jobs:
           check /static/css/style.css
           check /static/app.js
 
-          # Theme eingebunden (Templates aus theme/weitzelnet/, CSS von ui.weitzelnet.com)
-          curl -fsS "$BASE/" | grep -q 'ui.weitzelnet.com/v1/weitzelnet.css'
+          # Theme eingebunden (Templates aus theme/weitzelnet/, CSS von THEME_BASE)
+          curl -fsS "$BASE/" | grep -qF "$THEME_BASE/weitzelnet.css"
           echo "Smoke test OK"
+
+      # Browser-Layout-Test gegen den laufenden Container (Konsole, Theme-CSS, Icons, kein horizontales Scrollen)
+      - name: Set up Python for browser smoke test
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install browser smoke test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+          python -m playwright install chromium
+
+      - name: Browser-Smoke-Test (Layout gegen Theme-Stand)
+        env:
+          SMOKE_BROWSER: "1"
+          SMOKE_URL: http://127.0.0.1:5000
+          SMOKE_SHOT_DIR: ${{ runner.temp }}/smoke-screenshots
+        run: python -m pytest tests/test_smoke.py -k browser -v -rs
 
       - name: Smoke test cleanup
         if: always()

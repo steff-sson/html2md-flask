@@ -10,7 +10,10 @@ Smoke-Tests
 
      SMOKE_BROWSER=1 SMOKE_URL=http://127.0.0.1:5104 \
      SMOKE_SHOT_DIR=/pfad/zu/screenshots SMOKE_CHROMIUM=/usr/bin/chromium \
+     THEME_BASE=https://ui.weitzelnet.com/v1 \
      .venv/bin/pytest tests/test_smoke.py -k browser
+
+THEME_BASE überschreibt die Theme-Basis (Default ui.weitzelnet.com/v1), z.B. lokal ausgelieferter dist-Stand in CI.
 """
 
 import os
@@ -21,7 +24,7 @@ import pytest
 from app import create_app
 
 PAGES = ["/"]
-THEME_CSS_URL = "ui.weitzelnet.com/v1/weitzelnet.css"
+THEME_CSS_URL = os.environ.get("THEME_BASE", "https://ui.weitzelnet.com/v1").rstrip("/") + "/weitzelnet.css"
 
 
 @pytest.fixture

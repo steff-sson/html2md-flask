@@ -39,6 +39,9 @@ def create_app():
         app.jinja_loader,
         FileSystemLoader(str(theme_dir))
     ])
+    # Theme-Basis überschreibbar (CI-Smoke-Test lädt Theme vom Runner); ohne WN_BASE gilt der Default im base.html
+    if os.environ.get('WN_BASE'):
+        app.jinja_env.globals['wn_base'] = os.environ['WN_BASE']
 
     # Routes registrieren
     from app.routes import init_routes
