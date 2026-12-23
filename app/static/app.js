@@ -26,6 +26,9 @@ scrapeBtn.addEventListener('click', async () => {
         return;
     }
 
+    // Tastaturfokus geht beim Sperren des Knopfs verloren und wird danach zurückgegeben
+    const hadFocus = document.activeElement === scrapeBtn;
+
     // UI Reset
     hideError();
     previewSection.classList.add('wn-hidden');
@@ -42,10 +45,11 @@ scrapeBtn.addEventListener('click', async () => {
             body: JSON.stringify({ url })
         });
 
-        const data = await response.json();
+        // Fehlerseiten (500, abgelaufene Sitzung, Anmeldung) sind kein JSON
+        const data = await response.json().catch(() => ({}));
 
-        if (!response.ok) {
-            throw new Error(data.error || 'Fehler beim Scraping');
+        if (!response.ok || typeof data.markdown !== 'string') {
+            throw new Error(data.message || data.error || 'Fehler beim Scraping');
         }
 
         currentMarkdown = data.markdown;
@@ -55,15 +59,18 @@ scrapeBtn.addEventListener('click', async () => {
         previewSection.classList.remove('wn-hidden');
 
     } catch (error) {
-        showError(error.message);
+        // TypeError: keine Verbindung; die englische Browsermeldung nicht zeigen
+        showError(error instanceof TypeError ? 'Fehler beim Scraping' : error.message);
     } finally {
         loadingSpinner.classList.add('wn-hidden');
         scrapeBtn.disabled = false;
+        if (hadFocus && document.activeElement === document.body) scrapeBtn.focus({ preventScroll: true });
     }
 });
 
 // Download Button
 downloadBtn.addEventListener('click', async () => {
+    hideError();
     try {
         const response = await fetch('/download', {
             method: 'POST',
@@ -77,11 +84,17 @@ downloadBtn.addEventListener('click', async () => {
             })
         });
 
+        // Sonst landet die Fehlerantwort als .md-Datei auf der Platte
+        if (!response.ok || !response.headers.get('content-type')?.startsWith('text/markdown')) {
+            throw new Error();
+        }
+
         const blob = await response.blob();
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = response.headers.get('content-disposition')?.split('filename=')[1] || 'output.md';
+        // Bei Umlauten folgt auf filename= noch ein filename*=, das nicht in den Namen gehört
+        a.download = response.headers.get('content-disposition')?.split('filename=')[1]?.split(';')[0].replace(/"/g, '') || 'output.md';
         a.click();
 
     } catch (error) {
