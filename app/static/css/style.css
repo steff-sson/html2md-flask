@@ -1,5 +1,9 @@
 /* html2md-flask: nur app-spezifisches Layout (Theme v1 liefert Komponenten: wn-*). */
 
+/* Seitenleiste: Schriftzug, darunter der App-Name */
+.app-brand { display: flex; flex-direction: column; align-items: flex-start; }
+.app-brand-name { font-family: var(--font-sans); font-size: 1rem; color: var(--color-text-muted); }
+
 .app-scrape-row {
   display: flex;
   align-items: flex-end;
@@ -25,6 +29,11 @@
   gap: calc(var(--spacing) * 3);
   margin-bottom: calc(var(--spacing) * 4);
 }
+
+.app-card-head .wn-card-title { margin: 0; }
+
+/* Lange Fehlermeldungen mit Adressen umbrechen */
+.app-error-wrap .wn-alert { margin-bottom: 0; overflow-wrap: anywhere; }
 
 .app-loading {
   padding: calc(var(--spacing) * 12) 0;

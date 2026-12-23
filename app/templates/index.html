@@ -10,7 +10,7 @@
 {% endblock %}
 
 {% block mobile_header %}html2md{% endblock %}
-{% block sidebar_header %}html2md{% endblock %}
+{% block sidebar_header %}{% from "weitzelnet/_components.html" import wordmark %}<span class="app-brand">{{ wordmark("/") }}<span class="app-brand-name">html2md</span></span>{% endblock %}
 
 {% block nav_items %}
   {{ nav_item("/", "file-text", "Web → Markdown", active=true) }}
@@ -39,7 +39,7 @@
         {% call card() %}
             <div class="app-card-head">
                 <h2 class="wn-card-title">Vorschau</h2>
-                {{ btn("Download .md", type="button", variant="success", id="downloadBtn") }}
+                {{ btn("Download .md", type="button", variant="secondary", id="downloadBtn") }}
             </div>
             <pre id="markdownPreview" class="wn-code-block wn-code-wrap"></pre>
         {% endcall %}

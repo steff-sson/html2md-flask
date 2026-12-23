@@ -17,6 +17,7 @@ THEME_BASE überschreibt die Theme-Basis (Default ui.weitzelnet.com/v1), z.B. lo
 """
 
 import os
+import re
 from pathlib import Path
 
 import pytest
@@ -43,6 +44,30 @@ def test_page_renders_with_theme(client, path):
     assert "weitzelnet.css" in html
     assert "lucide.min.js" in html
     assert "automation-themes" not in html
+
+
+# Aufgelöste Farben: body wie gemalt, daneben --color-background über ein Hilfselement
+THEME_COLORS = """() => {
+  const probe = document.body.appendChild(document.createElement('div'));
+  probe.style.backgroundColor = 'var(--color-background)';
+  const token = getComputedStyle(probe).backgroundColor;
+  probe.remove();
+  const body = getComputedStyle(document.body);
+  return {
+    background: getComputedStyle(document.documentElement).getPropertyValue('--color-background').trim(),
+    token, body: body.backgroundColor, text: body.color,
+  };
+}"""
+
+
+def _luminance(css_color: str) -> float:
+    """Relative Helligkeit (WCAG) einer Farbe in der Form rgb(r, g, b)."""
+    def channel(value: str) -> float:
+        v = int(value) / 255
+        return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+
+    r, g, b = (channel(v) for v in re.findall(r"\d+", css_color)[:3])
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 
 BROWSER = os.environ.get("SMOKE_BROWSER") == "1"
@@ -73,10 +98,22 @@ def test_browser(width, name, path):
 
         page.goto(URL + path, wait_until="networkidle")
 
-        # Theme-CSS geladen: Token aus tokens.css ist gesetzt
-        bg = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--color-background').trim()")
-        assert bg.upper() == "#F4F1DE", f"Theme-Token fehlt (Stylesheet nicht geladen?): {bg!r}"
         assert any(status == 200 for _, status in theme_responses), f"Theme-CSS nicht 200: {theme_responses}"
+
+        # Theme wirkt in hell und dunkel: Seite ist mit den Tokens gemalt, Text bleibt lesbar.
+        # Bewusst ohne feste Farbwerte, damit Änderungen am Look den Test nicht brechen.
+        luminance = {}
+        for scheme in ("light", "dark"):
+            page.emulate_media(color_scheme=scheme)
+            colors = page.evaluate(THEME_COLORS)
+            assert colors["background"], f"{scheme}: Token --color-background fehlt (Stylesheet nicht geladen?)"
+            assert colors["body"] == colors["token"], f"{scheme}: body nutzt das Theme nicht: {colors}"
+            bg, fg = _luminance(colors["body"]), _luminance(colors["text"])
+            contrast = (max(bg, fg) + 0.05) / (min(bg, fg) + 0.05)
+            assert contrast >= 4.5, f"{scheme}: Kontrast Text/Hintergrund nur {contrast:.2f}"
+            luminance[scheme] = bg
+        assert luminance["dark"] < luminance["light"], "Dunkelmodus folgt dem System nicht"
+        page.emulate_media(color_scheme="light")
 
         # Icons: Lucide hat alle data-lucide-Platzhalter ersetzt
         pending_icons = page.evaluate("document.querySelectorAll('i[data-lucide]').length")
