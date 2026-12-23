@@ -9,7 +9,7 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
 {% endblock %}
 
-{% block mobile_header %}html2md{% endblock %}
+{% block mobile_header %}{% from "weitzelnet/_components.html" import wordmark %}<span class="app-brand">{{ wordmark("/") }}<span class="app-brand-name">html2md</span></span>{% endblock %}
 {% block sidebar_header %}{% from "weitzelnet/_components.html" import wordmark %}<span class="app-brand">{{ wordmark("/") }}<span class="app-brand-name">html2md</span></span>{% endblock %}
 
 {% block nav_items %}
