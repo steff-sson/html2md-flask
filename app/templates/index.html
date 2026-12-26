@@ -1,7 +1,7 @@
 {% extends "weitzelnet/base.html" %}
 {% from "weitzelnet/_components.html" import nav_item, card, input, btn, alert %}
 
-{% block title %}Web Scraper → Markdown{% endblock %}
+{% block title %}html2md{% endblock %}
 
 {% block app_css %}<link rel="stylesheet" href="/static/css/style.css">{% endblock %}
 
@@ -9,8 +9,10 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
 {% endblock %}
 
-{% block mobile_header %}{% from "weitzelnet/_components.html" import wordmark %}<span class="app-brand">{{ wordmark("/") }}<span class="app-brand-name">html2md</span></span>{% endblock %}
-{% block sidebar_header %}{% from "weitzelnet/_components.html" import wordmark %}<span class="app-brand">{{ wordmark("/") }}<span class="app-brand-name">html2md</span></span>{% endblock %}
+{% block mobile_icon %}file-text{% endblock %}
+{% block mobile_header %}<a href="/" class="app-title">html2md</a>{% endblock %}
+{% block sidebar_icon %}file-text{% endblock %}
+{% block sidebar_header %}<a href="/" class="app-title">html2md</a>{% endblock %}
 
 {% block nav_items %}
   {{ nav_item("/", "file-text", "Web → Markdown", active=true) }}
