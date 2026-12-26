@@ -25,7 +25,8 @@ def test_index_has_app_hooks_and_no_data_favicon(client):
     for hook in ('id="urlInput"', 'id="scrapeBtn"', 'id="errorMsg"', 'id="errorText"',
                  'id="previewSection"', 'id="markdownPreview"', 'id="downloadBtn"', 'id="loadingSpinner"'):
         assert hook in html, f"fehlt: {hook}"
-    assert 'data:,' not in html  # Favicon kommt vom Theme-Default
+    assert 'data:,' not in html  # eigenes Favicon aus static/
+    assert 'href="/static/favicon.svg"' in html
     assert 'class="hidden' not in html  # nur wn-hidden
 
 
