@@ -1,4 +1,7 @@
 {% extends "weitzelnet/base.html" %}
+{# Arbeitswerkzeug: ruhige Variante des Themes, fest hell #}
+{% block html_attrs %} data-style="calm"{% endblock %}
+{% block color_theme %}light{% endblock %}
 {% from "weitzelnet/_components.html" import nav_item, card, input, btn, alert %}
 
 {% block title %}html2md{% endblock %}

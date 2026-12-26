@@ -100,7 +100,7 @@ def test_browser(width, name, path):
 
         assert any(status == 200 for _, status in theme_responses), f"Theme-CSS nicht 200: {theme_responses}"
 
-        # Theme wirkt in hell und dunkel: Seite ist mit den Tokens gemalt, Text bleibt lesbar.
+        # Fest hell, egal was das Gerät meldet: Seite ist mit den Tokens gemalt, Text bleibt lesbar.
         # Bewusst ohne feste Farbwerte, damit Änderungen am Look den Test nicht brechen.
         luminance = {}
         for scheme in ("light", "dark"):
@@ -112,7 +112,7 @@ def test_browser(width, name, path):
             contrast = (max(bg, fg) + 0.05) / (min(bg, fg) + 0.05)
             assert contrast >= 4.5, f"{scheme}: Kontrast Text/Hintergrund nur {contrast:.2f}"
             luminance[scheme] = bg
-        assert luminance["dark"] < luminance["light"], "Dunkelmodus folgt dem System nicht"
+        assert luminance["dark"] == luminance["light"], "Seite ist nicht fest hell"
         page.emulate_media(color_scheme="light")
 
         # Icons: Lucide hat alle data-lucide-Platzhalter ersetzt
